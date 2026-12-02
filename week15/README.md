@@ -21,43 +21,61 @@ There are **two Sakai assignments** for this final week: **Part 1** for
 the technical work and **Part 2** for the reflection. Submit each part to
 its own assignment, even if you turn them in at the same time.
 
-## Part 1: Technical, a prompt for lattice-based key encapsulation
+## Part 1: Technical, a prompt for cycle detection with Kahn's algorithm
 
 For the technical part, I don't want to see code you wrote. I want to see
 a prompt: **write one heck of a prompt for your favorite AI system**, and
 submit the prompt along with what the AI produced.
 
-The task for your prompt is Wednesday's hand-worked example of
-lattice-based key encapsulation (the idea behind ML-KEM). Your prompt
-must get the AI to produce a Python program, `lattice_kem.py`, that:
+The task for your prompt: use **Kahn's algorithm** to detect cycles in a
+directed graph. We worked through it in class on Friday 10/30 (see the
+summary I emailed after that class): in-degrees come from the column
+sums of the adjacency matrix, and we traced the algorithm by hand on an
+8-vertex graph with source 0 and sink 5. You may also have used it in
+[Week 11, Part B](../week11/README.md#part-b--is-the-graph-really-acyclic).
+The idea: repeatedly remove a vertex whose in-degree is 0, along with its
+outgoing edges. If every vertex gets removed, the graph is acyclic and
+the removal order is a topological order. If the algorithm gets stuck
+with vertices left over, each of them still has an incoming edge, and
+the graph has a cycle.
 
-1. **Builds a key pair.** The secret key is a vector of small integers
-   (in class, X = 3 and Y = 5). Using a public modulus Q (in class,
-   Q = 17), the program generates equations that the secret satisfies,
-   reduces their right-hand sides modulo Q, and adds a small error
-   (−1, 0 or +1) to each. The coefficients and the perturbed right-hand
-   sides are the public key.
-2. **Encrypts one bit.** The sender picks two or three published
-   equations, adds them, reduces modulo Q, and encodes the bit by adding
-   0 (top of the clock) for a 0, or about Q/2 (bottom of the clock) for
-   a 1.
-3. **Decrypts.** The holder of the secret plugs the secret into the
-   combined equation, reduces modulo Q, and decides whether the
-   difference lies nearer the top of the clock (bit 0) or the bottom
-   (bit 1).
-4. **Checks itself.** It reproduces the class example (X = 3, Y = 5,
-   Q = 17), then encrypts and decrypts many random bits and reports how
-   many came back correctly. It then repeats the test combining 4, 5 and
-   6 equations and reports the success rate for each. Why does it drop?
-5. **Explains itself.** It prints, for the class example, each step in
-   the same terms we used on the board, so a classmate who missed
-   Wednesday could follow it.
+Your prompt must get the AI to produce a Python program,
+`kahn_cycles.py`, that:
 
-A strong prompt leaves the AI no room to guess: it names the parameters,
-says what counts as a small error, says how many equations to publish
-and combine, and says what output you expect. Run what the AI gives
-you. If it is wrong, or if it misses a step above, refine your prompt
-and try again.
+1. **Takes a graph in our usual form:** an adjacency matrix
+   (`list[list[int]]`) where `graph[u][v]` is nonzero when there is an
+   edge from `u` to `v`. The input must come back unchanged.
+2. **Runs Kahn's algorithm, not another method.** No depth-first search,
+   no library graph functions. In-degrees are computed once (column
+   sums) and then decreased as vertices are removed, rather than
+   recomputed from scratch each round. Vertices ready to be removed wait
+   in a queue.
+3. **Reports the result:** whether the graph is acyclic; if it is, a
+   topological order; if it is not, the vertices left over when the
+   algorithm got stuck.
+4. **Finds an actual cycle** when there is one, as a list of vertices
+   such as `[0, 2, 4, 1, 0]`. A hint for your prompt: every left-over
+   vertex has an incoming edge from another left-over vertex, so walking
+   backwards along those edges must eventually repeat a vertex.
+5. **Tests itself** with `unittest`, on at least: an empty graph; a
+   single vertex; two or more acyclic graphs, one with more than one
+   source and one with more than one sink; a self-loop; a reciprocal pair
+   (`u → v` and `v → u`); a longer cycle such as `0 → 2 → 4 → 1 → 0`; a
+   cycle that does not include vertex 0; a graph with an acyclic part and
+   a cyclic part; and the two large graphs from Week 11,
+   [`test_graphs.py`](../week11/test_graphs.py), which are acyclic. Every
+   reported cycle must be checked: each consecutive pair must really be
+   an edge, and the list must start and end at the same vertex.
+6. **Follows our rules:** standard library only; every function has a
+   docstring and exactly one `return`; readable code you can explain
+   line by line.
+
+A strong prompt leaves the AI no room to guess. Specify before you
+prompt, as in Week 12: decide the awkward cases yourself (an empty graph,
+a self-loop, several cycles at once) and put your decisions in the
+prompt. Ask for a plan before code. Then run what the AI gives you and
+read it. If it is wrong, or misses anything above, refine your prompt and
+try again.
 
 ### What to submit for Part 1
 
@@ -66,7 +84,7 @@ Upload to the **Part 1** assignment in Sakai:
 - `prompt.txt`, a plain text file with your prompt. If you refined it
   over several tries, include each one, in order. This is the work being
   evaluated.
-- `lattice_kem.py`, the program the AI produced from your final prompt.
+- `kahn_cycles.py`, the program the AI produced from your final prompt.
 
 ## Part 2: Final reflection and grade proposal
 
